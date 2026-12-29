@@ -258,7 +258,8 @@ background function, because normal functions stop at 60 seconds.
    - `ADMIN_KEY`: a long random password that unlocks scans
 4. Deploy, open `/admin`, enter the key and run one source.
 
-Tables are created on the first request. Scans use the free rules in
+Every enabled source is scanned automatically every other day, which keeps events fresh and the
+database active. Tables are created on the first request. Scans use the free rules in
 `src/api/lib/rules.ts`, so no AI runs and no AI credits are used. To try AI extraction with your
 own Google key, set `SCAN_GEMINI_KEY` (`AI_MODEL` overrides the model). If you change `schema.ts`, update `packages/web/netlify/tables.ts` too.
 
@@ -305,4 +306,4 @@ own Google key, set `SCAN_GEMINI_KEY` (`AI_MODEL` overrides the model). If you c
   can't reach.
 - **Dates come from the model**, not a date parser, so odd formats can land as `null`
   (`timeText` preserves the string as printed).
-- No scheduler: scans are triggered manually from Admin.
+- Automatic scans run every other day (`netlify/functions/auto-scan.mts`). They work only on the published Netlify site.
