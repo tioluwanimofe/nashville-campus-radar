@@ -174,7 +174,7 @@ export function DraftReview({
         <div>
           <h3 className="font-display text-base font-bold">Check it before it goes live</h3>
           <p className="text-xs text-ink-soft">
-            Everything below came out of the student’s text. Your edit wins over the model.
+            Everything below came out of the student’s text. Your edit wins.
           </p>
         </div>
       </div>
@@ -311,7 +311,7 @@ export function DraftReview({
               />
             </Field>
             <div>
-              <span className={labelCls}>Model confidence</span>
+              <span className={labelCls}>Food confidence</span>
               <ConfidenceMeter value={draft.foodConfidence} />
             </div>
           </div>

@@ -3,13 +3,11 @@ import {
   BadgeCheck,
   Ban,
   Check,
-  CircleDollarSign,
   Compass,
   Cpu,
   Database,
   Gauge,
   Rocket,
-  ShieldCheck,
   Timer,
   TriangleAlert,
 } from "lucide-react";
@@ -123,17 +121,6 @@ const STATUS_META = {
   blocked: { label: "Blocked", cls: "bg-tomato-soft text-tomato", Icon: Ban },
 } as const;
 
-const CREDIT_ROWS: { action: string; billed: boolean; note: string }[] = [
-  { action: "Site hosted / published / sitting idle", billed: false, note: "No idle drain, ever" },
-  { action: "Visitors browsing Today, Feed, Manual", billed: false, note: "Reads come from the local database" },
-  { action: "Intent chips, filters, date picker", billed: false, note: "Pure client + DB work" },
-  { action: "A student pasting a flyer into Add event", billed: false, note: "Queued verbatim — no AI runs" },
-  { action: "The two feedback buttons under an event", billed: false, note: "Plain database writes" },
-  { action: "“Refresh all”", billed: true, note: "~12–15 AI calls across all 9 sources" },
-  { action: "“Run” on a single source", billed: true, note: "A fraction of a full refresh" },
-  { action: "“Read next 10” on the queue", billed: true, note: "One call per queued paste, capped at 25" },
-];
-
 const ROADMAP = [
   { t: "Add more sources", d: "Free, immediate, no code. Biggest single win available." },
   { t: "Headless-browser fetcher", d: "Unlocks TSU, Belmont, Trevecca, Eventbrite and the library in one change — roughly doubles usable sources." },
@@ -171,25 +158,22 @@ export function WorkingPrinciple() {
           <Step n={2} title="Parse">
             Pull out event-shaped candidates. <strong>rss</strong> parses XML feed items.{" "}
             <strong>tribe</strong> parses the WordPress Events Calendar JSON API.{" "}
-            <strong>html</strong> looks for schema.org JSON-LD first, then falls back to cleaned text
-            split into overlapping ~6,000-character chunks (max 3).
+            <strong>html</strong> looks for schema.org JSON-LD first, then for event links with a date
+            beside them.
           </Step>
           <Step n={3} title="Extract">
-            Batches of up to 12 candidates go to <strong>google/gemini-3-flash</strong> with a strict
-            schema. The instructions forbid invention: <strong>foodEvidence</strong> must be a
-            verbatim quote from the source, and with no evidence, <strong>hasFood</strong> is false.
+            Plain rules read the date, place and food words from each listing. No AI runs. A food
+            claim always keeps the exact words it came from, and phrases like “food drive” or “bring
+            your lunch” don’t count.
           </Step>
           <Step n={4} title="Score & store">
-            Events are deduped and ranked, and the exact raw text the model read is saved so any
+            Events are deduped and ranked, and the exact raw text the rules read is saved so any
             claim can be audited later.
           </Step>
           <Note tone="warn" icon={Timer} title="Hard caps worth knowing">
             <p>
-              <strong>60 candidates per source per scan</strong> and{" "}
-              <strong>12 candidates per AI call</strong>. A feed with 1,000 items only gives you the
-              first 60 — which is also what keeps a scan cheap. Queue extraction is capped at{" "}
-              <strong>25 pastes per press</strong>, so an open submit form can never drain the
-              account.
+              <strong>250 listings per source per scan</strong>. A feed with 1,000 items only gives
+              you the first 250.
             </p>
           </Note>
         </Block>
@@ -317,81 +301,6 @@ score = (food + value) × eligibilityWeight × (isFree ? 1 : 0.55)`}</code>
               lives — are out of scope entirely, because of auth walls and terms of service.
             </p>
           </Note>
-        </Block>
-
-        <Block
-          icon={CircleDollarSign}
-          eyebrow="Money"
-          title="Credits & hosting"
-          lead="Hosting isn’t the problem. AI calls are the only metered action, and they all live behind this key."
-        >
-          <Note tone="good" icon={ShieldCheck} title="Hosting does not burn credits">
-            <p>
-              Per the platform’s deployment docs: “Creating and deploying a website does not cost
-              credits. Credits are only used if your website calls the AI gateway for AI-powered
-              features.” The site sitting live at a URL, being visited, serving pages — not metered.{" "}
-              <strong>There is no idle drain.</strong>
-            </p>
-          </Note>
-
-          <div className="overflow-hidden rounded-card border border-line">
-            <ul className="divide-y divide-line">
-              {CREDIT_ROWS.map((r) => (
-                <li
-                  key={r.action}
-                  className="flex flex-col gap-1.5 px-5 py-3 sm:flex-row sm:items-center sm:gap-4"
-                >
-                  <span className="min-w-0 flex-1 text-sm font-semibold">{r.action}</span>
-                  <span
-                    className={cn(
-                      "chip shrink-0",
-                      r.billed ? "bg-tomato-soft text-tomato" : "bg-basil-soft text-basil",
-                    )}
-                  >
-                    {r.billed ? "Costs credits" : "Free"}
-                  </span>
-                  <span className="text-xs text-ink-soft sm:w-[230px] sm:shrink-0">{r.note}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <p className="max-w-[68ch] text-[0.95rem] leading-[1.7] text-ink-soft">
-            <strong className="text-ink">Sizing a scan.</strong> A full refresh across all 9 sources
-            sends roughly <strong className="text-ink">12–15 AI calls</strong> — Vanderbilt alone is
-            60 candidates ÷ 12 per batch = 5 calls, the rest are 1–2 each, and blocked sources cost
-            nothing because they never reach the AI step. Flash is the cheap tier, which is exactly
-            why it was chosen over a stronger model.
-          </p>
-
-          <Note tone="warn" icon={TriangleAlert} title="What could not be verified">
-            <p>
-              The <strong>exact credit cost per AI-gateway call</strong> is unconfirmed — the docs
-              domain doesn’t resolve from the build sandbox, so that claim rests on a search snippet
-              rather than the page itself. No number is invented here. What is certain is the{" "}
-              <em>shape</em> of the cost: it scales with AI calls and nothing else. Check your
-              balance before and after one full refresh and you’ll have the real per-scan figure in
-              thirty seconds.
-            </p>
-          </Note>
-
-          <div className="rounded-card border border-line p-5">
-            <p className="text-sm font-bold">Three ways to keep it near zero</p>
-            <ol className="mt-3 space-y-2.5">
-              {[
-                "Scan once a day, not on impulse. Every extra press re-extracts data that hasn’t changed.",
-                "Use per-source Run instead of Refresh all. Re-running just Vanderbilt gets ~78% of the value for ~40% of the calls.",
-                "Disable the dead sources. Blocked and empty sources keep refreshes tight when turned off.",
-              ].map((t, i) => (
-                <li key={t} className="flex gap-3 text-[0.92rem] leading-relaxed text-ink-soft">
-                  <span className="tnum mt-0.5 grid size-5 shrink-0 place-items-center rounded-md bg-ink text-[0.7rem] font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
         </Block>
 
         <Block

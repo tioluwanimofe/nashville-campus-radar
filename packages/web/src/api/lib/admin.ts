@@ -15,12 +15,12 @@ export function assertAdmin(key: string | undefined | null) {
   const expected = process.env.ADMIN_KEY;
   if (!expected) {
     throw new ORPCError("FORBIDDEN", {
-      message: "ADMIN_KEY is not set on the server, so credit-spending actions are disabled.",
+      message: "ADMIN_KEY is not set on the server, so admin actions are disabled.",
     });
   }
   if (!key || key !== expected) {
     throw new ORPCError("UNAUTHORIZED", {
-      message: "Admin key required — this action spends AI credits.",
+      message: "That admin key is not right.",
     });
   }
 }

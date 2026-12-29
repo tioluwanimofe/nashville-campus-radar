@@ -76,7 +76,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-[1180px] px-6 py-8">{children}</main>
 
       <footer className="mx-auto max-w-[1180px] px-6 pb-10 pt-4 text-xs text-ink-soft">
-        Every event here was scraped from a public calendar and classified by a language model.
+        Every event here was scraped from a public calendar and read with simple keyword rules.
         Food claims show a confidence score and link to the original page — nothing is invented.
       </footer>
     </div>

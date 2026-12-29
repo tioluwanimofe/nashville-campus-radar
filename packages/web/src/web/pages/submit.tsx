@@ -82,8 +82,8 @@ function SubmitPage() {
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-basil" />
           <span>
             <strong className="text-ink">This costs nothing and reads nothing.</strong> Your paste
-            is stored word for word — no AI runs when you press send. An admin spends the single AI
-            call that turns it into a listing, then checks it before it goes live.
+            is stored word for word — no AI runs. An admin turns it into a listing and checks it
+            before it goes live.
           </span>
         </p>
       </header>
@@ -157,7 +157,7 @@ function SubmitPage() {
             <Clock3 className="size-3.5" />
             {counts.data
               ? `${counts.data.queued} waiting to be read · ${counts.data.published} published so far`
-              : "No AI, no credits, no waiting on us to approve your account."}
+              : "No AI, no sign-up, no waiting on us to approve your account."}
           </span>
         </div>
 

@@ -2,7 +2,9 @@ import { generateObject } from "ai";
 import { z } from "zod";
 import { fetchPage, htmlToText } from "./fetcher";
 import { eligibilityValues } from "./extract";
-import { extractionModel } from "./model";
+import { aiEnabled, extractionModel } from "./model";
+import { parseJsonLd } from "./parsers";
+import { draftFromText, eventFromCandidate } from "./rules";
 
 /**
  * Single-event extraction for a human-supplied tip. Same hard rule as the
@@ -80,6 +82,7 @@ export async function draftFromPaste({ text, url, today, hint }: DraftArgs): Pro
 }> {
   let sourceText = text.trim();
   let fetchedUrl: string | null = null;
+  let html = "";
 
   if (url) {
     const page = await fetchPage(url);
@@ -90,12 +93,26 @@ export async function draftFromPaste({ text, url, today, hint }: DraftArgs): Pro
       };
     }
     fetchedUrl = url;
+    html = page.body;
     const pageText = htmlToText(page.body, 12_000);
     sourceText = sourceText ? `${sourceText}\n\n---\n\n${pageText}` : pageText;
   }
 
   if (sourceText.length < 12) {
     return { sourceText, error: "That is too short to extract anything from." };
+  }
+
+  if (!aiEnabled()) {
+    const pageTitle = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+    const draft = draftFromText(sourceText, pageTitle ? htmlToText(pageTitle).split(/ [|–—] /)[0]!.trim() : null);
+    const listed = html ? parseJsonLd(html, url ?? "", 1)[0] : undefined;
+    const structured = listed ? eventFromCandidate(listed) : null;
+    if (!structured) return { draft, sourceText, fetchedUrl };
+    return {
+      draft: { ...draft, ...structured, isEvent: true, rejectReason: null, location: structured.location ?? draft.location },
+      sourceText,
+      fetchedUrl,
+    };
   }
 
   try {

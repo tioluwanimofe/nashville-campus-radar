@@ -27,8 +27,11 @@ export function parseRss(xml: string, limit: number): Candidate[] {
     const pubDate = tag(block, "pubDate") ?? tag(block, "updated") ?? "";
     const start = /<livewhale:date_time>([\s\S]*?)<\/livewhale:date_time>/i.exec(block)?.[1] ?? "";
     const allDay = /<livewhale:all_day>1<\/livewhale:all_day>/i.test(block);
-    const categories = (block.match(/<livewhale:categories>([\s\S]*?)<\/livewhale:categories>/i)?.[1] ?? "").trim();
-    const location = tag(block, "livewhale:location") ?? "";
+    const categories = (
+      tag(block, "livewhale:categories") ??
+      (block.match(/<category[^>]*>[\s\S]*?<\/category>/gi) ?? []).map((c) => tag(c, "category")).join(", ")
+    ).trim();
+    const location = tag(block, "livewhale:location") ?? tag(block, "georss:featurename") ?? "";
     out.push({
       title,
       detailUrl: link,
@@ -263,6 +266,71 @@ export function parseCoursedogNuxt(html: string, limit: number): Candidate[] {
       }
     }
   }
+  return out;
+}
+
+const LISTING_DATE =
+  /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{1,2}\b/i;
+
+/**
+ * Splits an HTML events page without AI. Only links into an event page count as
+ * titles, and each is paired with the date printed just before it, or just after
+ * it on pages that put the title first. Links with no date nearby are dropped.
+ */
+export function parseHtmlListing(html: string, baseUrl: string, limit: number): Candidate[] {
+  const marked = html
+    .replace(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, inner: string) => {
+      const label = inner.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      return /\/events?\/[^/?#]+/i.test(href) && label.length >= 5
+        ? `</p>@@LINK ${encodeURI(href)} ${label}</p>`
+        : ` ${inner} `;
+    })
+    .replace(/<\/(?:span|time|dd|dt|figure)>/gi, " ");
+  const lines = htmlToText(marked, 200_000).split("\n");
+  const links = lines.flatMap((line, i) => {
+    const m = /^@@LINK (\S+) (.+)$/.exec(line);
+    return m ? [{ i, href: m[1]!, title: m[2]! }] : [];
+  });
+  const NEAR = 5;
+  const isDate = (i: number) => LISTING_DATE.test(lines[i] ?? "") && !lines[i]!.startsWith("@@LINK") && lines[i]!.length < 160;
+  const before = (i: number, stop: number) => {
+    for (let j = i - 1; j > stop && j >= i - NEAR; j--) if (isDate(j)) return j;
+    return -1;
+  };
+  const after = (i: number, stop: number) => {
+    for (let j = i + 1; j < stop && j <= i + NEAR; j++) if (isDate(j)) return j;
+    return -1;
+  };
+  const dateFirst = links.length > 0 && before(links[0]!.i, -1) >= 0;
+  const seen = new Set<string>();
+  const out: Candidate[] = [];
+  links.forEach((link, n) => {
+    const previous = links[n - 1]?.i ?? -1;
+    const next = links[n + 1]?.i ?? lines.length;
+    const at = dateFirst ? before(link.i, previous) : after(link.i, next);
+    if (at < 0 || seen.has(`${link.title}|${lines[at]}`) || out.length >= limit) return;
+    seen.add(`${link.title}|${lines[at]}`);
+    // Time is sometimes printed on the line under the date.
+    const time = /^\d{1,2}(?::\d{2})?\s*[ap]\.?m/i.test(lines[at + 1] ?? "") ? ` ${lines[at + 1]}` : "";
+    const stop = dateFirst ? Math.min(next, link.i + 4) : Math.min(next, at + 4);
+    const notes = lines
+      .slice((dateFirst ? link.i : at) + 1, stop)
+      .filter((l, k, all) => l.length > 2 && !LISTING_DATE.test(l) && all.indexOf(l) === k && !`${time} `.includes(` ${l} `));
+    const place = notes.find((l) => l.length <= 90);
+    out.push({
+      title: link.title,
+      detailUrl: absoluteUrl(link.href, baseUrl),
+      rawText: [
+        `TITLE: ${link.title}`,
+        `DATE: ${lines[at]}${time}`,
+        /all day/i.test(lines[at]!) && "ALL_DAY: yes",
+        place && `LOCATION: ${place}`,
+        notes.length > 0 && `DESCRIPTION: ${notes.join("\n")}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
+  });
   return out;
 }
 

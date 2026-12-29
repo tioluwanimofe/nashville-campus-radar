@@ -2,11 +2,11 @@
 
 Find free food and study spots on Nashville campuses today.
 
-Campus Radar scrapes public event calendars from Nashville universities, uses an LLM to
+Campus Radar scrapes public event calendars from Nashville universities, uses keyword rules to
 read each listing and answer the questions students actually care about — *is there food,
 is it free, am I allowed in?* — scores the results, and shows a ranked plan for the day.
 
-Every claim is traceable: the raw text that was scraped, the exact phrase the model used
+Every claim is traceable: the raw text that was scraped, the exact phrase it used
 as food evidence, and the source URL are all stored and viewable per event. There is **no
 seeded or sample data anywhere in this app** — if a source is down or blocks bots, the
 admin view says so plainly.
@@ -51,7 +51,7 @@ admin view says so plainly.
 - **API:** Hono (`/api/*`) + oRPC procedures (`/api/rpc/*`), end-to-end typed
 - **Validation:** Zod 4 (shared between API input schemas and the LLM output schema)
 - **Database:** Turso / libSQL (SQLite) via Drizzle ORM + drizzle-kit
-- **AI:** Vercel AI SDK (`ai` v7) `generateObject` against an OpenAI-compatible gateway, model `google/gemini-3-flash`
+- **Extraction:** keyword and date rules (`src/api/lib/rules.ts`), no AI by default. Optional Gemini extraction through the Vercel AI SDK
 - **Scraping:** plain `fetch` with a browser UA + hand-rolled RSS / JSON-LD / WordPress-Tribe / HTML-chunk parsers (no headless browser)
 - **Other clients:** Expo (mobile) and Electron (desktop) packages ship with the template and are unused by this app
 
@@ -210,15 +210,14 @@ the public manual.
 
 ## Running locally
 
-Prerequisites: [Bun](https://bun.sh) 1.3+. A Turso database (or any libSQL URL) and an
-OpenAI-compatible AI gateway for the extraction step.
+Prerequisites: [Bun](https://bun.sh) 1.3+. A Turso database (or any libSQL URL).
 
 ```bash
 git clone <this-repo>
 cd nashville-campus-radar
 bun install
 
-cp .env.example .env      # fill in DATABASE_URL, AI_GATEWAY_*, ADMIN_KEY
+cp .env.example .env      # fill in DATABASE_URL and ADMIN_KEY
 
 cd packages/web
 bun run db:push           # create the tables
@@ -244,8 +243,7 @@ bun run start       # pm2 production start (ecosystem.config.cjs)
 bun run kill:port   # free port 4200
 ```
 
-Without an AI gateway the app still runs, and scraping still records `raw_events` and run
-diagnostics — extraction is what fails, and the run log will show it.
+Scans need no AI key. Sections below that describe the model apply only when `SCAN_GEMINI_KEY` is set.
 
 ## Deploying to Netlify
 
@@ -260,9 +258,9 @@ background function, because normal functions stop at 60 seconds.
    - `ADMIN_KEY`: a long random password that unlocks scans
 4. Deploy, open `/admin`, enter the key and run one source.
 
-Tables are created on the first request. Netlify AI Gateway supplies the AI key and uses the
-account's credits. To use your own Google key instead, set `GEMINI_API_KEY`. `AI_MODEL` overrides
-the default model. If you change `schema.ts`, update `packages/web/netlify/tables.ts` too.
+Tables are created on the first request. Scans use the free rules in
+`src/api/lib/rules.ts`, so no AI runs and no AI credits are used. To try AI extraction with your
+own Google key, set `SCAN_GEMINI_KEY` (`AI_MODEL` overrides the model). If you change `schema.ts`, update `packages/web/netlify/tables.ts` too.
 
 ## Project layout
 

@@ -3,10 +3,13 @@ import { db } from "../database";
 import * as schema from "../database/schema";
 import { todayInNashville } from "./time";
 import { absoluteUrl, fetchPage } from "./fetcher";
+import { aiEnabled } from "./model";
+import { eventFromCandidate } from "./rules";
 import {
   type Candidate,
   parseCoursedogNuxt,
   parseHtmlChunks,
+  parseHtmlListing,
   parseJsonLd,
   parseRss,
   parseTribe,
@@ -14,7 +17,8 @@ import {
 } from "./parsers";
 import { type ExtractedEvent, extractEvents } from "./extract";
 
-const MAX_FEED_ITEMS = 60;
+/** The AI path stays small because each call costs. Rules are free, so they read more. */
+const maxFeedItems = () => (aiEnabled() ? 60 : 250);
 const ITEMS_PER_LLM_CALL = 12;
 
 type Source = typeof schema.sources.$inferSelect;
@@ -54,6 +58,7 @@ export function parseIso(value: string | null): Date | null {
 }
 
 function buildCandidates(source: Source, body: string): { candidates: Candidate[]; mode: "items" | "listing"; note: string } {
+  const MAX_FEED_ITEMS = maxFeedItems();
   if (source.kind === "rss") {
     const candidates = parseRss(body, MAX_FEED_ITEMS);
     return { candidates, mode: "items", note: `RSS feed: ${candidates.length} items parsed` };
@@ -92,6 +97,10 @@ function buildCandidates(source: Source, body: string): { candidates: Candidate[
       mode: "items",
       note: `schema.org JSON-LD: ${jsonLd.length} event objects`,
     };
+  }
+  if (!aiEnabled()) {
+    const listing = parseHtmlListing(body, source.url, MAX_FEED_ITEMS);
+    return { candidates: listing, mode: "items", note: `events page: ${listing.length} dated event links` };
   }
   const chunks = parseHtmlChunks(body, source.url);
   return {
@@ -172,6 +181,32 @@ export async function runSource(source: Source) {
   let stored = 0;
   let foodCount = 0;
   const errors: string[] = [];
+
+  if (!aiEnabled()) {
+    const cutoff = Date.now() - 86_400_000;
+    for (const [i, candidate] of candidates.entries()) {
+      const e = eventFromCandidate(candidate);
+      if (!e) continue;
+      const startsAt = parseIso(e.startsAtIso);
+      const endsAt = parseIso(e.endsAtIso);
+      if (startsAt && (endsAt ?? startsAt).getTime() < cutoff) continue;
+      if (await storeEvent(source, rawIds[i] ?? null, e, startsAt)) {
+        stored += 1;
+        if (e.hasFood) foodCount += 1;
+      }
+    }
+    await db.update(schema.rawEvents).set({ extracted: true }).where(eq(schema.rawEvents.runId, runId));
+    return finish({
+      status: "ok",
+      httpStatus: page.status,
+      bytes: page.bytes,
+      candidateCount: candidates.length,
+      eventCount: stored,
+      foodCount,
+      note: `${note} (read with rules, no AI)`,
+      error: null,
+    });
+  }
 
   const batches: Array<{ text: string; ids: number[]; urls: Array<string | null> }> = [];
   if (mode === "items") {

@@ -314,11 +314,11 @@ function Index() {
           <div className="card p-5 text-sm">
             <p className="font-display text-base font-bold">Two taps help more than you think</p>
             <p className="mt-1.5 text-ink-soft">
-              The buttons under each event turn an AI guess into ground truth. If the model claimed
+              The buttons under each event turn a guess into ground truth. If the app claimed
               food and there wasn’t any, saying so is the single most useful thing you can do here.
             </p>
             <p className="mt-2 text-xs text-ink-soft">
-              Scanning sources costs money, so it runs from Admin — not from this page.
+              Scans run from Admin — not from this page.
             </p>
           </div>
         </aside>

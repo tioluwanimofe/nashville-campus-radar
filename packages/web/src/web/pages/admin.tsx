@@ -66,7 +66,7 @@ function RunInspector({ runId }: { runId: number }) {
   return (
     <div className="space-y-3 p-4">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
-        Raw text the model read ({rows.length} of this run’s records)
+        Raw text the scanner read ({rows.length} of this run’s records)
       </p>
       {rows.map((r) => (
         <div key={r.id} className="rounded-xl border border-line bg-bg/60 p-3">
@@ -110,12 +110,11 @@ function KeyPanel({
       </span>
       <div className="min-w-48 flex-1">
         <p className="font-display text-base font-bold">
-          {unlocked ? "Credit actions unlocked on this device" : "Credit actions locked"}
+          {unlocked ? "Admin key saved on this device" : "Admin actions locked"}
         </p>
         <p className="text-xs text-ink-soft">
-          Scanning sources and reading submissions are the only things in this app that spend AI
-          credits. They need the admin key; everything else — Today, Feed, submitting an event — is
-          free and open to everyone.
+          Scanning sources and publishing submissions need the admin key. Everything else — Today,
+          Feed, submitting an event — is open to everyone.
         </p>
       </div>
       <div className="flex items-center gap-2">
@@ -229,7 +228,7 @@ function SignalsPanel() {
         <Metric
           label="False positives"
           value={s ? String(s.falsePositives) : "—"}
-          hint="AI said food, a human on the ground said no"
+          hint="App said food, a human on the ground said no"
           tone={(s?.falsePositives ?? 0) > 0 ? "warn" : undefined}
         />
       </div>
@@ -271,7 +270,7 @@ function SignalsPanel() {
                   {r.knewAlready !== null
                     ? ` · ${r.knewAlready ? "already knew" : "found it here"}`
                     : ""}
-                  {r.aiSaidFood ? ` · AI said food @ ${Math.round((r.aiConfidence ?? 0) * 100)}%` : ""}
+                  {r.aiSaidFood ? ` · App said food @ ${Math.round((r.aiConfidence ?? 0) * 100)}%` : ""}
                 </p>
               </div>
             ))}
@@ -305,8 +304,8 @@ function QueuePanel({ adminKey, unlocked }: { adminKey: string; unlocked: boolea
             Submission queue
           </h2>
           <p className="text-sm text-ink-soft">
-            Students paste for free — no model runs on send. One AI call each happens here, when you
-            press the button.{" "}
+            Students paste for free — nothing is read on send. That happens here, when you press the
+            button.{" "}
             {counts.data
               ? `${counts.data.queued} waiting · ${counts.data.drafted} drafted · ${counts.data.published} published · ${counts.data.failed} rejected`
               : ""}
@@ -465,7 +464,7 @@ function AdminConsole({
           </p>
           <h1 className="mt-1.5 font-display text-4xl font-extrabold">Admin</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Fetch → parse → LLM extraction. Failures are shown as they happen, not hidden.
+            Fetch → parse → keyword rules, no AI. Failures are shown as they happen, not hidden.
           </p>
         </div>
         <button
@@ -479,7 +478,7 @@ function AdminConsole({
           ) : (
             <RefreshCw className="size-4" />
           )}
-          {runAll.isPending ? "Running every source…" : "Refresh all (~12-15 AI calls)"}
+          {runAll.isPending ? "Running every source…" : "Refresh all"}
         </button>
       </div>
 

@@ -110,7 +110,7 @@ export function EventFeedback({ eventId, aiSaidFood }: { eventId: number; aiSaid
 
       {hadFood === false && aiSaidFood && (
         <p className="text-[11px] font-semibold text-tomato">
-          Logged as a false positive — the model said food, you said no. That correction is worth
+          Logged as a false positive — the app said food, you said no. That correction is worth
           more than the guess.
         </p>
       )}
