@@ -144,7 +144,7 @@ function FeedPage() {
               </div>
               <p className="tnum text-sm font-semibold text-ink-soft">
                 {e.startsAt
-                  ? new Date(e.startsAt).toLocaleString("en-US", {
+                  ? new Date(e.startsAt).toLocaleString("en-US", { timeZone: "America/Chicago",
                       weekday: "short",
                       month: "short",
                       day: "numeric",

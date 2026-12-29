@@ -3,6 +3,7 @@ import { z } from "zod";
 import { base } from "../__core/app";
 import { db } from "../database";
 import * as schema from "../database/schema";
+import { todayInNashville } from "../lib/time";
 
 const eventColumns = {
   id: schema.events.id,
@@ -40,7 +41,7 @@ export const events = {
   today: base
     .input(z.object({ day: z.string().optional(), foodOnly: z.boolean().default(false) }))
     .handler(async ({ input }) => {
-      const day = input.day ?? new Date().toISOString().slice(0, 10);
+      const day = input.day ?? todayInNashville();
       const { start, end } = dayBounds(day);
       const rows = await db
         .select(eventColumns)
@@ -95,7 +96,7 @@ export const events = {
     )
     .handler(async ({ input }) => {
       const now = new Date();
-      const todayIso = now.toISOString().slice(0, 10);
+      const todayIso = todayInNashville();
       const { start, end } = dayBounds(todayIso);
       const weekEnd = new Date(start.getTime() + 7 * 86_400_000);
 
@@ -155,7 +156,7 @@ export const events = {
       }),
     )
     .handler(async ({ input }) => {
-      const now = new Date(new Date().toISOString().slice(0, 10));
+      const now = new Date(`${todayInNashville()}T00:00:00`);
       const rows = await db
         .select(eventColumns)
         .from(schema.events)

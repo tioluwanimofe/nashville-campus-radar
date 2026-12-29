@@ -75,3 +75,7 @@ packages/mobile/scripts/*
 
 # local database files
 local.db*
+
+# Netlify
+.netlify
+dist-server

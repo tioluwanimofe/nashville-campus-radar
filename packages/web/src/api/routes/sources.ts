@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/server";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { base } from "../__core/app";
 import { db } from "../database";
 import * as schema from "../database/schema";
 import { SOURCE_SEEDS } from "../lib/source-seeds";
 import { assertAdmin, isAdminKey } from "../lib/admin";
-import { runSource } from "../lib/pipeline";
+import { startScan } from "../lib/scan";
 
 async function ensureSeeded() {
   const [{ count }] = await db
@@ -100,7 +100,8 @@ export const sources = {
   run: base.input(z.object({ id: z.number(), adminKey: z.string() })).handler(async ({ input }) => {
     assertAdmin(input.adminKey);
     const source = await getSource(input.id);
-    return runSource(source);
+    if (!source.enabled) throw new ORPCError("CONFLICT", { message: "Enable this source first" });
+    return startScan([source.id], input.adminKey);
   }),
 
   /**
@@ -111,18 +112,8 @@ export const sources = {
   runAll: base.input(z.object({ adminKey: z.string() })).handler(async ({ input }) => {
     assertAdmin(input.adminKey);
     await ensureSeeded();
-    const enabled = await db.select().from(schema.sources).where(eq(schema.sources.enabled, true));
-    const results: Array<{ source: string; status: string; events: number; error?: string }> = [];
-    for (const source of enabled) {
-      const result = await runSource(source);
-      results.push({
-        source: source.name,
-        status: String(result.status ?? "error"),
-        events: Number(result.eventCount ?? 0),
-        error: result.error ?? undefined,
-      });
-    }
-    return results;
+    const enabled = await db.select().from(schema.sources).where(and(eq(schema.sources.enabled, true), ne(schema.sources.kind, "user")));
+    return startScan(enabled.map((source) => source.id), input.adminKey);
   }),
 
   /** Free: lets the admin page unlock its controls without spending anything. */

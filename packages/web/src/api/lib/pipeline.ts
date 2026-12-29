@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../database";
 import * as schema from "../database/schema";
+import { todayInNashville } from "./time";
 import { absoluteUrl, fetchPage } from "./fetcher";
 import {
   type Candidate,
@@ -167,7 +168,7 @@ export async function runSource(source: Source) {
     rawIds.push(row!.id);
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNashville();
   let stored = 0;
   let foodCount = 0;
   const errors: string[] = [];

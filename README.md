@@ -247,6 +247,23 @@ bun run kill:port   # free port 4200
 Without an AI gateway the app still runs, and scraping still records `raw_events` and run
 diagnostics — extraction is what fails, and the run log will show it.
 
+## Deploying to Netlify
+
+`netlify.toml` holds the build settings. The API runs as a Netlify Function and scans run in a
+background function, because normal functions stop at 60 seconds.
+
+1. Create a [Turso](https://turso.tech) database and copy its URL and an auth token.
+2. In Netlify, import this repo and choose the branch to deploy.
+3. Add these environment variables in Netlify, never in the repo:
+   - `DATABASE_URL`: the `libsql://` address
+   - `DATABASE_AUTH_TOKEN`
+   - `ADMIN_KEY`: a long random password that unlocks scans
+4. Deploy, open `/admin`, enter the key and run one source.
+
+Tables are created on the first request. Netlify AI Gateway supplies the AI key and uses the
+account's credits. To use your own Google key instead, set `GEMINI_API_KEY`. `AI_MODEL` overrides
+the default model. If you change `schema.ts`, update `packages/web/netlify/tables.ts` too.
+
 ## Project layout
 
 ```

@@ -1,13 +1,6 @@
-import { createGateway } from "ai";
 import { generateObject } from "ai";
 import { z } from "zod";
-
-export const gateway = createGateway({
-  baseURL: process.env.AI_GATEWAY_BASE_URL,
-  apiKey: process.env.AI_GATEWAY_API_KEY,
-});
-
-const MODEL = "google/gemini-3-flash";
+import { extractionModel } from "./model";
 
 export const eligibilityValues = [
   "public",
@@ -87,7 +80,7 @@ export async function extractEvents({
 
   try {
     const { object } = await generateObject({
-      model: gateway(MODEL),
+      model: extractionModel(),
       schema,
       system: RULES,
       prompt: `${framing}

@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "build:netlify": "vite build && bun netlify/build-server.ts",
     "dev": "vite",
     "start": "bun src/__server.ts",
     "typecheck": "tsc --noEmit",
@@ -16,6 +17,7 @@
     "db:push": "bun --env-file=../../.env drizzle-kit push"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
     "@libsql/client": "^0.17.2",
     "@orpc/client": "^1.14.7",
     "@orpc/server": "^1.14.7",
@@ -23,7 +25,7 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@runablehq/website-runtime": "^0.10.0",
     "@tanstack/react-query": "^5.100.6",
-    "ai": "^7.0.79",
+    "ai": "^7.1.22",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
@@ -38,6 +40,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.1.1",
     "@tailwindcss/vite": "^4.2.1",
     "@types/bun": "latest",
     "@types/jsdom": "^28.0.1",

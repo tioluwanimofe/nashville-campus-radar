@@ -1,0 +1,16 @@
+[build]
+  command = "cd packages/web && bun run build:netlify"
+  publish = "packages/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Client-side routes such as /feed and /submit
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

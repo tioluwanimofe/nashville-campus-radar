@@ -315,7 +315,7 @@ function QueuePanel({ adminKey, unlocked }: { adminKey: string; unlocked: boolea
         <button
           type="button"
           disabled={!unlocked || extractAll.isPending || (counts.data?.queued ?? 0) === 0}
-          onClick={() => extractAll.mutate({ adminKey, limit: 10 })}
+          onClick={() => extractAll.mutate({ adminKey, limit: 5 })}
           className="inline-flex items-center gap-2 rounded-full bg-tomato px-4 py-2 text-sm font-bold text-white transition disabled:opacity-40"
         >
           {extractAll.isPending ? (
@@ -485,6 +485,17 @@ function AdminConsole({
 
       <KeyPanel keyValue={adminKey} unlocked={unlocked} onSave={save} onClear={clear} />
 
+      {(runAll.data?.background || runOne.data?.background) && (
+        <p className="mb-6 rounded-xl border border-line p-3 text-sm text-ink-soft">
+          Scan started. It keeps running in the background, and the run log below updates as each
+          source finishes.
+        </p>
+      )}
+      {runOne.isError && (
+        <p className="mb-6 rounded-xl bg-tomato-soft p-3 text-sm text-tomato">
+          {runOne.error.message}
+        </p>
+      )}
       {runAll.isError && (
         <p className="mb-6 rounded-xl bg-tomato-soft p-3 text-sm text-tomato">
           {runAll.error.message}

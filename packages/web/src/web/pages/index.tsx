@@ -39,7 +39,7 @@ const INTENTS: { id: Intent; label: string; icon: typeof Pizza; blurb: string }[
 
 function timeLabel(e: { startsAt: string | null; timeText: string | null }) {
   if (!e.startsAt) return e.timeText ?? "Time TBA";
-  return new Date(e.startsAt).toLocaleTimeString("en-US", {
+  return new Date(e.startsAt).toLocaleTimeString("en-US", { timeZone: "America/Chicago",
     hour: "numeric",
     minute: "2-digit",
   });
@@ -109,7 +109,9 @@ function EventRow({ e, index }: { e: TodayEvent; index: number }) {
 }
 
 function Index() {
-  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [day, setDay] = useState(() =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date()),
+  );
   const [intent, setIntent] = useState<Intent | null>(null);
   const today = useToday(day);
   const discover = useDiscover(intent);

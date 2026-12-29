@@ -33,7 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1">
+          <nav className="-mx-2 flex max-w-full flex-wrap items-center gap-1 sm:mx-0">
             {NAV.map((item) => {
               const active = location === item.to;
               return (
@@ -41,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
+                    "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 sm:px-3.5 text-sm font-semibold transition",
                     active ? "bg-ink text-white" : "text-ink-soft hover:bg-line/60 hover:text-ink",
                   )}
                 >

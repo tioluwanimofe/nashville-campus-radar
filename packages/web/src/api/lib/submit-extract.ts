@@ -1,9 +1,8 @@
 import { generateObject } from "ai";
 import { z } from "zod";
 import { fetchPage, htmlToText } from "./fetcher";
-import { eligibilityValues, gateway } from "./extract";
-
-const MODEL = "google/gemini-3-flash";
+import { eligibilityValues } from "./extract";
+import { extractionModel } from "./model";
 
 /**
  * Single-event extraction for a human-supplied tip. Same hard rule as the
@@ -101,7 +100,7 @@ export async function draftFromPaste({ text, url, today, hint }: DraftArgs): Pro
 
   try {
     const { object } = await generateObject({
-      model: gateway(MODEL),
+      model: extractionModel(),
       schema: drafted,
       system: RULES,
       prompt: `Today's date: ${today} (America/Chicago). Assume years for bare dates so the event is the next upcoming occurrence.

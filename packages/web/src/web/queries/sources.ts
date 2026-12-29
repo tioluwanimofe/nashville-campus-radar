@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "../lib/api";
 
 export function useSources() {
-  return useQuery(orpc.sources.list.queryOptions());
+  return useQuery(orpc.sources.list.queryOptions({ refetchInterval: 8000 }));
 }
 
 export function useRuns() {

@@ -5,6 +5,7 @@ import { base } from "../__core/app";
 import { db } from "../database";
 import * as schema from "../database/schema";
 import { assertAdmin } from "../lib/admin";
+import { todayInNashville } from "../lib/time";
 import { dedupeKey, parseIso, scoreEvent } from "../lib/pipeline";
 import { draftFromPaste } from "../lib/submit-extract";
 import { eligibilityValues } from "../lib/extract";
@@ -35,7 +36,7 @@ async function ensureSubmissionSource() {
  * Shared by the single-row and batch admin actions.
  */
 async function extractOne(submission: typeof schema.submissions.$inferSelect) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNashville();
   const result = await draftFromPaste({
     text: submission.kind === "url" ? "" : submission.rawInput,
     url: submission.kind === "url" ? submission.rawInput : null,
