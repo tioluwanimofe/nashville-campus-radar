@@ -64,7 +64,7 @@ function FeedPage() {
         </p>
         <h1 className="mt-1.5 font-display text-4xl font-extrabold">Upcoming feed</h1>
         <p className="mt-1 text-sm text-ink-soft">
-          {feed.isLoading ? "Loading…" : `${rows.length} events match your filters`}
+          {feed.isLoading ? "Loading…" : feed.isError ? "No events loaded" : `${rows.length} events match your filters`}
         </p>
       </div>
 
@@ -126,7 +126,7 @@ function FeedPage() {
         <div className="card grid h-48 place-items-center text-ink-soft">
           <Loader2 className="size-5 animate-spin" />
         </div>
-      ) : rows.length === 0 ? (
+      ) : feed.isError ? null : rows.length === 0 ? (
         <div className="card p-8 text-center text-sm text-ink-soft">
           No indexed events match this combination. Loosen the filters, or run a scan from Sources.
         </div>

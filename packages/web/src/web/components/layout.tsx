@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { BookOpen, CalendarDays, PlusCircle, Radar, Settings2 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { useStats } from "../queries/events";
+import { InstallHint, OfflineNotice } from "./notices";
 import { ThemeSwitch } from "./theme-switch";
 
 const NAV = [
@@ -73,7 +74,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1180px] px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-[1180px] px-6 py-8">
+        <OfflineNotice />
+        {location === "/" ? <InstallHint /> : null}
+        {children}
+      </main>
 
       <footer className="mx-auto max-w-[1180px] px-6 pb-10 pt-4 text-xs text-ink-soft">
         Every event here was scraped from a public calendar and read with simple keyword rules.

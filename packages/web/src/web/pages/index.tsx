@@ -153,13 +153,13 @@ function Index() {
                   {data.confirmedMeals === 1 ? " meal" : " meals"}
                 </>
               ) : (
-                "Loading today…"
+                today.isError ? "No events loaded" : "Loading today…"
               )}
             </h1>
             <p className="mt-1 text-sm text-ink-soft">
               {data
                 ? `${data.events.length} events indexed for this day · ${foodEvents.length} mention food`
-                : "Reading the index"}
+                : today.isError ? "They’ll show up when you’re back online." : "Reading the index"}
             </p>
           </div>
 
@@ -215,7 +215,7 @@ function Index() {
             <div className="card grid h-48 place-items-center text-ink-soft">
               <Loader2 className="size-5 animate-spin" />
             </div>
-          ) : events.length === 0 ? (
+          ) : (usingIntent ? discover.isError : today.isError) ? null : events.length === 0 ? (
             <div className="card p-8 text-center">
               <h2 className="font-display text-xl font-bold">
                 {usingIntent ? "Nothing matches that right now" : "Nothing indexed for this day yet"}
