@@ -83,6 +83,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <footer className="mx-auto max-w-[1180px] px-6 pb-10 pt-4 text-xs text-ink-soft">
         Every event here was scraped from a public calendar and read with simple keyword rules.
         Food claims show a confidence score and link to the original page — nothing is invented.
+        {/* L.O.W. brand mark, the same one as in Tio's other projects */}
+        <a
+          href="https://tio-portfolio.netlify.app/"
+          className="mt-3 flex min-h-11 w-fit items-center gap-2 hover:underline"
+        >
+          <img src="/images/low-128.png" alt="" width={32} height={32} className="size-8" />
+          <span>
+            A <b>L.O.W.</b> project · Light of the World
+          </span>
+        </a>
+        <p className="mt-1">© 2026 Tio Adesanya</p>
       </footer>
     </div>
   );
