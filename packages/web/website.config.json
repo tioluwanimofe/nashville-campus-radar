@@ -1,8 +1,8 @@
 {
-    "id": "website",
-    "name": "Runable",
-    "description": "A template for building a React application with Vite, Hono, and Cloudflare Workers",
-    "url": "https://example.com",
-    "hostname": "xyz.runable.site",
+    "id": "nashville-campus-radar",
+    "name": "Nashville Campus Radar",
+    "description": "Finds free-food events across Nashville campuses and ranks where to eat and study today.",
+    "url": "https://nashville-campus-radar.netlify.app",
+    "hostname": "nashville-campus-radar.netlify.app",
     "port": 8080
 }
